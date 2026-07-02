@@ -1,17 +1,24 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 
-// Varian Rasa & Ukuran GELACOFFEE
-const FLAVORS = ['Espresso', 'Cappucino', 'Mochacino', 'Caramel Machiato', 'Palm Sugar Latte'];
+const FLAVORS = [
+  { name: 'Espresso', image: '/images/gelato.jpg' },
+  { name: 'Cappucino', image: '/images/gelato.jpg' },
+  { name: 'Mochacino', image: '/images/gelato.jpg' },
+  { name: 'Caramel Machiato', image: '/images/gelato.jpg' },
+  { name: 'Palm Sugar Latte', image: '/images/gelato.jpg' },
+];
+
 const SIZES = [
   { id: 'solo-cone', name: 'Solo Cone', scoop: 1, weight: 80, price: 25000 },
   { id: 'solo-cup', name: 'Solo Cup', scoop: 1, weight: 80, price: 22000 },
-  { id: 'duet-cup', name: 'Duet Cup', scoop: 2, weight: 110, price: 38000 }, // 55gr per rasa
+  { id: 'duet-cup', name: 'Duet Cup', scoop: 2, weight: 110, price: 38000 }, 
 ];
 
 export default function POSDashboard() {
-  // MANAGEMENT
   const [mounted, setMounted] = useState(false);
+  
+  // Menyesuaikan inisialisasi state inventory menggunakan nama dari objek FLAVORS
   const [inventory, setInventory] = useState({
     'Espresso': 3500, 'Cappucino': 3500, 'Mochacino': 3500, 'Caramel Machiato': 3500, 'Palm Sugar Latte': 3500
   });
@@ -21,10 +28,8 @@ export default function POSDashboard() {
   const [selectedFlavors, setSelectedFlavors] = useState([]);
   const [staffMessage, setStaffMessage] = useState('');
   
-  // Simulator Pengujian
   const [simulatedHour, setSimulatedHour] = useState(new Date().getHours());
 
-  // HYDRATION & RE-CALCULATE SIMULATOR REMINDER
   useEffect(() => {
     setMounted(true);
 
@@ -32,7 +37,6 @@ export default function POSDashboard() {
       const hours = simulatedHour; 
       const txCount = salesHistory.length;
 
-      // Waktu Operasional
       if (hours === 10) {
         setStaffMessage("✨ Jam 10 Pagi! Semangat opening! Jangan lupa kalibrasi mesin espresso & pastikan suhu showcase -14°C. Let's scoop!");
         return;
@@ -42,28 +46,26 @@ export default function POSDashboard() {
         return;
       }
 
-      // Reminder Traffic
       if (txCount === 0) {
-        setStaffMessage("☕ Belum Ramai. Relax, hari baru dimulai. Coba tawarkan tester rasa Palm Sugar Latte ke pelanggan!");
+        setStaffMessage("Belum Ramai. Relax, hari baru dimulai. Coba tawarkan tester rasa Palm Sugar Latte ke pelanggan!");
       } else if (txCount > 0 && txCount <= 5) {
-        setStaffMessage("🍦 Cukup Ramai. Flow orderan mulai bagus. Tetap tersenyum dan jaga kebersihan counter!");
+        setStaffMessage("Cukup Ramai. Flow orderan mulai bagus. Tetap tersenyum dan jaga kebersihan counter!");
       } else {
-        setStaffMessage("🚀 Ramai! Rush hour alert! Fokus pada kecepatan scooping dan kerapian struk. You rock!");
+        setStaffMessage("Ramai! Rush hour alert! Fokus pada kecepatan scooping dan kerapian struk. You rock!");
       }
     };
 
     updateAffirmation();
   }, [salesHistory, simulatedHour]);
 
-  const handleFlavorSelect = (flavor) => {
-    if (selectedFlavors.includes(flavor)) {
-      setSelectedFlavors(selectedFlavors.filter(f => f !== flavor));
+  const handleFlavorSelect = (flavorName) => {
+    if (selectedFlavors.includes(flavorName)) {
+      setSelectedFlavors(selectedFlavors.filter(f => f !== flavorName));
     } else if (selectedFlavors.length < selectedSize.scoop) {
-      setSelectedFlavors([...selectedFlavors, flavor]);
+      setSelectedFlavors([...selectedFlavors, flavorName]);
     }
   };
 
-  // PENJUALAN: TAMBAH KE KERANJANG
   const addToCart = () => {
     if (selectedFlavors.length !== selectedSize.scoop) {
       alert(`Silakan pilih ${selectedSize.scoop} rasa untuk ukuran ${selectedSize.name}`);
@@ -80,17 +82,15 @@ export default function POSDashboard() {
     };
 
     setCart([...cart, cartItem]);
-    setSelectedFlavors([]); // Reset form selection
+    setSelectedFlavors([]); 
   };
 
-  // CRUD PENJUALAN: PROSES CHECKOUT & AUTOMATIC GRAMASI REDUCTION
   const handleCheckout = () => {
     if (cart.length === 0) return;
 
     const updatedInventory = { ...inventory };
     let stockAvailable = true;
 
-    // Pengurangan stok berdasarkan gramasi real-time sebelum sah terbayar
     cart.forEach(item => {
       const deductionPerFlavor = item.sizeId === 'duet-cup' ? 55 : 80;
       item.flavors.forEach(flv => {
@@ -105,7 +105,6 @@ export default function POSDashboard() {
 
     if (!stockAvailable) return;
 
-    // Create Transaction Log
     setInventory(updatedInventory);
     
     const newInvoice = {
@@ -117,7 +116,6 @@ export default function POSDashboard() {
 
     setSalesHistory([newInvoice, ...salesHistory]);
     
-    // print hardware thermal browser
     setTimeout(() => {
       window.print();
       setCart([]); 
@@ -127,72 +125,58 @@ export default function POSDashboard() {
   return (
     <div className="min-h-screen bg-gelaco-cream text-gelaco-obsidian p-6 font-sans print:bg-white print:p-0">
       
-      // HEADER UTAMA KEDAI
       <header className="mb-6 print:hidden">
         <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-extrabold text-gelaco-brown tracking-wide">GELACOFFEE</h1>
+          <div className="flex items-center gap-3">
+          <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+          
+          <img 
+            src="images/logo.png" 
+            alt="Gelacoffee Logo" 
+            className="h-10 w-10 object-contain rounded-md" 
+          />
+          
+          <h1 
+            style={{ fontFamily: "'Instrument Serif', serif" }} 
+            className="text-4xl text-gelaco-brown tracking-wide"
+          >
+            GELACOFFEE
+          </h1>
+        </div>
           <span className="text-xs bg-gelaco-brown/10 text-gelaco-brown font-mono px-3 py-1.5 rounded-md border border-gelaco-brown/20">POS MODE v1.0</span>
         </div>
         
-      // AFFIRMATION
         <div className="mt-4 bg-gelaco-brown text-gelaco-cream p-4 rounded-xl shadow-md border border-gelaco-obsidian/10">
-          <p className="text-xs font-bold uppercase tracking-wider text-gelaco-cream/60">Staff Affirmation Notice:</p>
           <p className="text-base italic mt-0.5">{staffMessage}</p>
         </div>
       </header>
 
-      // PANEL SIMULATOR
-      <section className="mb-6 p-4 bg-white rounded-xl border-2 border-dashed border-gelaco-brown/30 print:hidden">
-        <p className="text-xs font-bold text-gelaco-brown uppercase tracking-wider mb-2">🕹️ Developer UI/UX Simulator (Testing Alert Live)</p>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={() => setSimulatedHour(10)} className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${simulatedHour === 10 ? 'bg-gelaco-brown text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
-            ⏱️ Set Jam Opening (10.00)
-          </button>
-          <button onClick={() => setSimulatedHour(19)} className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${simulatedHour === 19 ? 'bg-gelaco-brown text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
-            ⏱️ Set Jam Closing (19.00)
-          </button>
-          <button onClick={() => setSimulatedHour(14)} className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${simulatedHour === 14 ? 'bg-gelaco-brown text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
-            ⏱️ Set Jam Normal (14.00)
-          </button>
-          <div className="h-6 w-px bg-gray-300 mx-2 self-center"></div>
-          <button onClick={() => setSalesHistory([])} className="px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">
-            🔄 Reset Transaksi (0)
-          </button>
-          <button onClick={() => setSalesHistory(new Array(6).fill({}))} className="px-3 py-1.5 text-xs font-bold rounded-lg bg-green-50 text-green-600 border border-green-200 hover:bg-green-100">
-            🚀 Set Transaksi Ramai (&gt;5)
-          </button>
-        </div>
-      </section>
-
-      {/* ================= MAIN INTERFACE GRID ================= */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* GRID KIRI: STOK & FORM ORDERAN*/}
         <div className="lg:col-span-2 space-y-6 print:hidden">
           
-          {/* MONITOR STOK SATUAN GRAM */}
           <section className="bg-white p-6 rounded-2xl shadow-sm border border-gelaco-brown/10">
             <h2 className="text-lg font-bold text-gelaco-brown mb-3">Stok Gelato</h2>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {FLAVORS.map(flv => (
-                <div key={flv} className={`p-3 rounded-xl border transition-all ${inventory[flv] < 500 ? 'bg-red-50 border-red-300 animate-pulse' : 'bg-gelaco-cream/10 border-gelaco-brown/10'}`}>
-                  <p className="font-bold text-xs truncate text-gray-600">{flv}</p>
+                <div key={flv.name} className={`p-3 rounded-xl border transition-all ${inventory[flv.name] < 500 ? 'bg-red-50 border-red-300 animate-pulse' : 'bg-gelaco-cream/10 border-gelaco-brown/10'}`}>
+                  {/* Menampilkan gambar mini pada status stok jika diinginkan */}
+                  <img src={flv.image} alt={flv.name} className="w-full h-12 object-cover rounded-md mb-2 opacity-70" />
+                  <p className="font-bold text-xs truncate text-gray-600">{flv.name}</p>
                   <p className="text-xl font-black text-gelaco-brown mt-1">
-                    {inventory[flv]} <span className="text-[10px] font-normal text-gray-400">gr</span>
+                    {inventory[flv.name]} <span className="text-[10px] font-normal text-gray-400">gr</span>
                   </p>
-                  {inventory[flv] < 500 && <span className="text-[9px] text-red-600 font-bold block mt-1">⚠️ Low Stock</span>}
+                  {inventory[flv.name] < 500 && <span className="text-[9px] text-red-600 font-bold block mt-1">⚠️ Low Stock</span>}
                 </div>
               ))}
             </div>
           </section>
 
-          {/* UTAMA INTERFACE PEMILIHAN ITEM KASIR */}
           <section className="bg-white p-6 rounded-2xl shadow-sm border border-gelaco-brown/10">
-            <h2 className="text-lg font-bold text-gelaco-brown mb-4">🛒 Opsi Varian & Porsi</h2>
+            <h2 className="text-lg font-bold text-gelaco-brown mb-4">Varian & Porsi</h2>
             
-            {/* Form Porsi */}
             <div className="mb-5">
-              <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">1. Porsi</span>
+              <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Porsi</span>
               <div className="grid grid-cols-3 gap-3">
                 {SIZES.map(sz => (
                   <button key={sz.id} onClick={() => { setSelectedSize(sz); setSelectedFlavors([]); }} className={`p-4 rounded-xl border text-left transition-all ${selectedSize.id === sz.id ? 'bg-gelaco-brown text-white border-gelaco-brown shadow-md scale-[1.01]' : 'bg-white border-gray-200 hover:border-gelaco-brown'}`}>
@@ -203,17 +187,26 @@ export default function POSDashboard() {
               </div>
             </div>
 
-            {/* Form Varian Rasa Kopi */}
             <div className="mb-6">
               <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">
-                2. Rasa Gelato({selectedFlavors.length}/{selectedSize.scoop})
+                Varian({selectedFlavors.length}/{selectedSize.scoop})
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {FLAVORS.map(flv => {
-                  const isSelected = selectedFlavors.includes(flv);
+                  const isSelected = selectedFlavors.includes(flv.name);
                   return (
-                    <button key={flv} onClick={() => handleFlavorSelect(flv)} className={`p-3 rounded-xl border text-xs transition-all text-center font-semibold ${isSelected ? 'bg-gelaco-cream border-gelaco-brown text-gelaco-brown font-bold shadow-sm' : 'bg-white border-gray-200 hover:bg-gray-50'}`}>
-                      {flv}
+                    <button 
+                      key={flv.name} 
+                      onClick={() => handleFlavorSelect(flv.name)} 
+                      className={`p-2 rounded-xl border text-xs transition-all flex flex-col items-center gap-2 font-semibold ${isSelected ? 'bg-gelaco-cream border-gelaco-brown text-gelaco-brown font-bold shadow-sm' : 'bg-white border-gray-200 hover:bg-gray-50'}`}
+                    >
+                      {/* Penambahan gambar pada item pilihan rasa */}
+                      <img 
+                        src={flv.image} 
+                        alt={flv.name} 
+                        className="w-full h-20 object-cover rounded-lg" 
+                      />
+                      <span className="truncate w-full text-center">{flv.name}</span>
                     </button>
                   );
                 })}
@@ -221,15 +214,14 @@ export default function POSDashboard() {
             </div>
 
             <button onClick={addToCart} className="w-full bg-gelaco-brown hover:bg-gelaco-obsidian text-white py-3.5 rounded-xl font-bold text-sm tracking-wider transition-colors shadow-sm">
-              Tambahkan ke Keranjang (+ Rp {selectedSize.price.toLocaleString('id-ID')})
+              Tambahkan Pesanan (+ Rp {selectedSize.price.toLocaleString('id-ID')})
             </button>
           </section>
         </div>
 
-        {/* GRID KANAN: DETAIL CHECKOUT & PRINTER STRUK */}
+        {/* Sisi Kanan: Ringkasan Order & Struk Cetak */}
         <div className="lg:col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-gelaco-brown/10 print:border-none print:shadow-none print:p-0">
           
-          {/* ================= 📄 TAMPILAN INVOICE TERMAL (Otomatis Aktif Saat window.print()) ================= */}
           <div className="hidden print:block w-[58mm] text-[10px] font-mono mx-auto text-black leading-tight">
             <div className="text-center mb-3">
               <h2 className="text-sm font-bold tracking-widest uppercase">GELACOFFEE</h2>
@@ -255,11 +247,10 @@ export default function POSDashboard() {
             <p className="text-center text-[7px] mt-6 border-t border-dashed border-black pt-3">Thank you for scooping with us today!</p>
           </div>
 
-          {/*RINGKASAN STRUK SIDEBAR AKTIF KASIR (Hidden saat Print)*/}
           <div className="print:hidden flex flex-col h-full justify-between">
             <div>
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-bold text-gelaco-brown">📋 Ringkasan Order</h2>
+                <h2 className="text-lg font-bold text-gelaco-brown">Ringkasan Order</h2>
                 <span className="bg-gelaco-cream text-gelaco-brown text-xs font-bold px-2.5 py-1 rounded-full">{cart.length} Item</span>
               </div>
 
@@ -287,7 +278,6 @@ export default function POSDashboard() {
               )}
             </div>
 
-            {/* TRANSAKSI */}
             <div className="mt-6 border-t border-gray-100 pt-4">
               <div className="flex justify-between items-center mb-4">
                 <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Pembayaran:</span>
